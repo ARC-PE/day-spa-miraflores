@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#2d2326">
+<title>Agenda tu cita | Day Spa Miraflores</title>
+<meta property="og:title" content="Day Spa Miraflores">
+<meta property="og:description" content="Prototipo para agendar la cita desde el celular">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c8152f'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='white' font-family='serif'%3ED%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="fonts/radio.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Radio Canada Big"; src: url("fonts/radio.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Marca"; src: url("fonts/marca.woff2") format("woff2"); font-display: block; }
+/* Paredes blancas de su local, rojo de su mesa de recepción y de su saco, tinta para lo elegido */
+:root { color-scheme: light only; --tinta: #17181c; --gris: #5d6068; --linea: #e3e4e8; --pared: #fff; --rojo: #c8152f; --rojo-2: #a30f25; --toque: #f3f3f5; --franja: #2d2326; }
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; background: var(--pared); }
+body { font: 400 17px/1.4 "Radio Canada Big", sans-serif; color: var(--tinta); min-height: 100dvh; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:is(button, a, input):focus-visible { outline: 3px solid var(--rojo); outline-offset: 2px; }
+::selection { background: var(--rojo); color: #fff; }
+[hidden] { display: none !important; }
+h1:focus { outline: none; }
+h1 { font-size: 23px; font-weight: 700; line-height: 1.15; letter-spacing: -.015em; }
+h2 { font-size: 20px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; }
+
+.hoja { max-width: 480px; min-height: 100dvh; margin: 0 auto; background: var(--pared); display: flex; flex-direction: column; overflow-x: clip; }
+.aviso { position: sticky; top: 0; z-index: 3; background: var(--franja); color: #fff; padding: calc(9px + env(safe-area-inset-top)) 12px 10px; font-size: 15px; line-height: 1.25; text-align: center; text-wrap: balance; }
+.aviso b { display: block; font-size: 22px; line-height: 1.15; font-weight: 700; letter-spacing: .1em; text-indent: .1em; }
+.cab { height: 56px; display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; background: #fff; border-bottom: 1px solid var(--linea); }
+.marca { text-align: center; font: 400 38px/1 "Marca", cursive; -webkit-text-stroke: .55px currentColor; white-space: nowrap; padding-top: 6px; }
+.volver { width: 56px; height: 56px; display: grid; place-items: center; }
+.volver:active { background: var(--pared); }
+main { flex: 1; }
+
+/* 1. Servicio */
+.pic { height: 132px; overflow: hidden; }
+.pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+.local-datos { padding: 13px 16px 13px; border-bottom: 1px solid var(--linea); }
+.local-datos h1 { font-size: 21px; }
+.local-datos p { margin-top: 3px; font-size: 16px; color: var(--gris); }
+.local-datos p b { font-weight: 600; color: var(--tinta); }
+.tit { padding: 18px 16px 10px; }
+.tit p { margin-top: 2px; font-size: 16px; color: var(--gris); }
+.lista { padding: 0 0 12px; }
+.fila { position: relative; width: 100%; display: grid; grid-template-columns: 92px 1fr 28px; align-items: center; gap: 14px; text-align: left; padding: 8px 16px; }
+.fila + .fila::before { content: ""; position: absolute; top: 0; left: 122px; right: 0; height: 1px; background: var(--linea); }
+.fila.on::before, .fila.on + .fila::before { opacity: 0; }
+.recorte { width: 92px; height: 74px; overflow: hidden; border-radius: 4px; }
+.recorte img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(var(--z, 1)); transform-origin: var(--o, 50% 50%); }
+.fila strong { display: block; font-size: 18px; font-weight: 600; line-height: 1.2; }
+.fila .det { display: block; margin-top: 3px; font-size: 16px; line-height: 1.3; color: var(--gris); }
+.marcado { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--tinta); color: #fff; opacity: 0; transform: scale(.6); }
+.fila.on { background: #eeeff2; }
+.fila.on .marcado { opacity: 1; transform: none; }
+.fila.on .det { color: #43464e; }
+.fila:active { background: var(--toque); }
+
+/* 2. Día y hora */
+.mes { padding: 0 16px 8px; font-size: 16px; color: var(--gris); }
+.dias { display: flex; gap: 2px; padding: 0 10px 14px; overflow-x: auto; scrollbar-width: none; scroll-padding: 0 10px; overscroll-behavior-x: contain; border-bottom: 1px solid var(--linea); }
+.dias::-webkit-scrollbar { display: none; }
+.dia { flex: 0 0 56px; height: 76px; display: grid; align-content: center; justify-items: center; border-radius: 6px; }
+.dia small { font-size: 16px; line-height: 1.2; color: var(--gris); }
+.dia b { font-size: 25px; font-weight: 700; line-height: 1.15; }
+.dia:active { background: var(--toque); }
+.dia.on { background: var(--tinta); color: #fff; }
+.dia.on small { color: #fff; }
+.dia:disabled { cursor: default; color: #767a83; }
+.dia:disabled b { font-weight: 400; }
+.dia:disabled small { color: #767a83; }
+
+#t-horas { padding: 20px 16px 0; }
+.tramo { padding: 10px 16px 9px; }
+.tramo h3 { font-size: 16px; font-weight: 400; color: var(--gris); margin-bottom: 7px; }
+.horas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.hora { height: 50px; background: #fff; border-radius: 6px; box-shadow: inset 0 0 0 1px #b9bcc4; font-size: 17px; font-weight: 500; white-space: nowrap; }
+.hora:active { background: var(--toque); }
+.hora.on { background: var(--tinta); box-shadow: none; color: #fff; font-weight: 600; }
+
+/* 3. Revisar */
+.ficha { border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+.ren { display: flex; align-items: center; gap: 14px; padding: 14px 6px 14px 16px; border-bottom: 1px solid var(--linea); }
+.ren:last-child { border-bottom: 0; padding-right: 16px; }
+.ren div { flex: 1; min-width: 0; }
+.ren b { display: block; font-size: 18px; font-weight: 600; line-height: 1.25; }
+.ren span { display: block; margin-top: 2px; font-size: 16px; color: var(--gris); }
+.ren img { width: 60px; height: 52px; border-radius: 4px; object-fit: cover; display: block; }
+.cambiar { flex: none; height: 48px; padding: 0 10px; font-size: 16px; font-weight: 600; color: var(--rojo); border-radius: 8px; }
+.cambiar:active { background: var(--toque); }
+.campo { display: block; padding: 20px 16px 24px; }
+.campo span { display: block; font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+.campo input { width: 100%; height: 52px; padding: 0 14px; font-size: 18px; background: #fff; border: 1px solid #969aa4; border-radius: 6px; caret-color: var(--rojo); }
+.campo small { display: block; margin-top: 6px; font-size: 16px; color: var(--gris); }
+
+/* 4. Confirmada */
+.listo { padding: 22px 16px 4px; }
+.listo .ok { display: flex; align-items: center; gap: 10px; }
+.listo .ok i { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--tinta); color: #fff; }
+.listo .cuando { margin-top: 16px; font-size: 21px; font-weight: 600; line-height: 1.3; }
+.listo .que { margin-top: 4px; font-size: 18px; }
+.listo .donde { margin-top: 12px; color: var(--gris); }
+.listo .donde a { display: inline-block; padding: 9px 0; font-weight: 600; color: var(--rojo); text-underline-offset: 3px; }
+.noreal { margin-top: 10px; padding: 13px 14px; background: var(--franja); color: #fff; border-radius: 6px; font-size: 17px; font-weight: 600; line-height: 1.25; }
+.ustedes { padding: 24px 16px 22px; }
+.ustedes > p { margin: 4px 0 14px; color: var(--gris); }
+.cel { background: #fff; border-radius: 26px; border: 7px solid var(--tinta); overflow: hidden; }
+.cel header { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 14px 14px 11px; border-bottom: 1px solid var(--linea); }
+.cel header b { font-size: 18px; font-weight: 700; }
+.cel header span { font-size: 16px; color: var(--gris); white-space: nowrap; }
+.rueda { height: 403px; overflow-y: auto; }
+.dia-ag { position: relative; }
+.raya { position: absolute; left: 0; right: 0; height: 1px; background: #e8e9ec; }
+.raya time { position: absolute; left: 12px; top: 5px; font-size: 14px; line-height: 1; color: var(--gris); white-space: nowrap; }
+.ag { position: absolute; left: 72px; right: 8px; padding: 6px 11px; background: #ecedf1; border-radius: 4px; font-size: 16px; line-height: 1.25; overflow: hidden; }
+.ag b { display: block; font-weight: 600; }
+.ag span { display: block; }
+.ag.nueva { background: var(--rojo); color: #fff; }
+.pie { padding: 0 16px 14px; font-size: 15px; color: var(--gris); }
+.pie a { color: inherit; display: inline-block; padding: 10px 0; margin: -10px 0; }
+
+/* Barra de abajo */
+.go { position: sticky; bottom: 0; z-index: 2; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 14px; padding: 11px 16px calc(12px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--linea); }
+.go .res { min-width: 0; line-height: 1.28; }
+.go .res b { display: block; font-size: 17px; font-weight: 600; }
+.go .res span { display: block; font-size: 16px; color: var(--gris); }
+#ir { min-height: 52px; padding: 6px 22px; border-radius: 6px; background: var(--rojo); color: #fff; font-size: 17px; font-weight: 600; line-height: 1.2; }
+#ir:active { background: var(--rojo-2); }
+#ir:disabled { background: #e6e7eb; color: #5d6068; cursor: default; }
+.go p { grid-column: 1 / -1; margin-bottom: 9px; color: #a3261c; font-weight: 600; }
+.go.solo { grid-template-columns: 1fr; }
+.go.solo .res { display: none; }
+.go.suelto { position: static; background: none; border: 0; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+.go.suelto #ir { background: none; color: var(--rojo); box-shadow: inset 0 0 0 1.5px var(--rojo); }
+.go.suelto #ir:active { background: var(--toque); }
+.local { display: none; }
+
+@media (max-height: 760px) and (max-width: 959px) { .pic { height: 102px; } }
+@media (max-width: 359px) { .horas { grid-template-columns: repeat(2, 1fr); } .fila { grid-template-columns: 74px 1fr 28px; gap: 10px; } .fila + .fila::before { left: 100px; } .recorte { width: 74px; } #ir { padding: 6px 15px; } }
+@media (min-width: 960px) {
+  body { display: grid; grid-template-columns: 1fr 520px; }
+  .local { display: block; position: sticky; top: 0; height: 100dvh; }
+  .local img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hoja { width: 100%; max-width: none; }
+  .pic { display: none; }
+}
+@media (hover: hover) { .fila:not(.on):hover, .hora:not(.on):hover, .dia:not(.on):not(:disabled):hover { background: #f7f7f9; } #ir:not(:disabled):hover { background: var(--rojo-2); } .go.suelto #ir:hover { background: var(--toque); } }
+@media (prefers-reduced-motion: no-preference) {
+  .va { animation: va .2s cubic-bezier(.2, .8, .2, 1); }
+  .vuelve { animation: vuelve .2s cubic-bezier(.2, .8, .2, 1); }
+  .fila, .hora, .dia, #ir { transition: background-color .12s, transform .12s ease-out; }
+  .hora:active, .dia:active, #ir:active { transform: scale(.98); }
+  .marcado { transition: opacity .15s, transform .18s cubic-bezier(.2, .8, .2, 1); }
+  .ag.nueva { animation: entra .25s .35s cubic-bezier(.2, .8, .2, 1) backwards; }
+  @keyframes va { from { opacity: .2; transform: translateX(22px); } }
+  @keyframes vuelve { from { opacity: .2; transform: translateX(-22px); } }
+  @keyframes entra { from { opacity: 0; transform: translateX(26px); } }
+}
+</style>
+</head>
+<body>
+<div class="local" aria-hidden="true"><img src="img/local.jpg" alt="" loading="lazy"></div>
+<div class="hoja">
+  <p class="aviso"><b>PROTOTIPO</b> Así funcionaría su página. No guarda ni envía nada.</p>
+  <header class="cab">
+    <button type="button" class="volver" id="volver" aria-label="Volver" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4.5M11 5l-7 7 7 7"/></svg></button><span id="hueco"></span>
+    <div class="marca">Day Spa</div>
+  </header>
+
+  <main>
+    <section id="p1">
+      <div class="pic"><img src="img/portada.jpg" alt="Manicura con hojas azules en su local" width="1700" height="760"></div>
+      <div class="local-datos">
+        <h1 tabindex="-1">Day Spa Miraflores</h1>
+        <p>Av. Benavides 477<span id="abierto"></span></p>
+      </div>
+      <div class="tit"><h2>Elige tu servicio</h2><p>3 de ejemplo. Aquí van todos sus servicios.</p></div>
+      <div class="lista" id="servicios"></div>
+    </section>
+
+    <section id="p2" hidden>
+      <div class="tit"><h1 tabindex="-1">Elige el día y la hora</h1></div>
+      <p class="mes" id="mes"></p>
+      <div class="dias" id="dias"></div>
+      <h2 id="t-horas" aria-live="polite"></h2>
+      <div id="horas"></div>
+    </section>
+
+    <section id="p3" hidden>
+      <div class="tit"><h1 tabindex="-1">Revisa tu cita</h1></div>
+      <div class="ficha">
+        <div class="ren"><img id="r-foto" src="img/s1.jpg" alt="" width="52" height="52"><div><b id="r-que"></b><span id="r-dura"></span></div><button type="button" class="cambiar" data-a="1" aria-label="Cambiar servicio">Cambiar</button></div>
+        <div class="ren"><div><b id="r-dia"></b><span id="r-hora"></span></div><button type="button" class="cambiar" data-a="2" aria-label="Cambiar día y hora">Cambiar</button></div>
+        <div class="ren"><div><b>Day Spa Miraflores</b><span>Av. Benavides 477, Miraflores</span></div></div>
+      </div>
+      <label class="campo"><span>A nombre de</span><input id="nombre" type="text" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false" value="Camila Torres"><small>Es un nombre de ejemplo. Puedes cambiarlo.</small></label>
+    </section>
+
+    <section id="p4" hidden>
+      <div class="listo">
+        <div class="ok"><i><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19.5 7"/></svg></i><h1 tabindex="-1">Tu cita está confirmada</h1></div>
+        <p class="cuando" id="c-cuando"></p>
+        <p class="que" id="c-que"></p>
+        <p class="donde">Av. Benavides 477, Miraflores<br><a href="https://www.google.com/maps/search/?api=1&amp;query=Day+Spa+Av.+Benavides+477+Miraflores" target="_blank" rel="noopener noreferrer">Cómo llegar</a></p>
+        <p class="noreal">Es un prototipo, esta cita no es real.</p>
+      </div>
+      <div class="ustedes">
+        <h2>Así la ven ustedes</h2>
+        <p>La cita entra sola en su agenda. Las demás son de ejemplo.</p>
+        <div class="cel"><header><b id="ag-dia"></b><span id="ag-n"></span></header><div class="rueda" id="rueda" tabindex="0" role="region" aria-label="Agenda del día"><div class="dia-ag" id="agenda"></div></div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">Fotos de servicios, duraciones y horas libres de ejemplo.
+    En su página van las suyas. Hecho por <a href="https://arc.pe">arc.pe</a></footer>
+  <div class="go"><p id="alerta" role="alert" hidden></p><div class="res"><b id="elegido"></b><span id="b-det"></span></div><button type="button" id="ir"></button></div>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  // Duraciones de ejemplo: el spa pone las suyas.
+  const SERVICIOS = [
+    { n: 'Manicura Rubber', f: 'img/s1.jpg', d: 75, z: 1.3, o: '35% 0%' },
+    { n: 'Uñas decoradas', f: 'img/s2.jpg', d: 90, z: 1.75, o: '62% 70%' },
+    { n: 'Uñas francesas', f: 'img/s3.jpg', d: 60, z: 1.55, o: '55% 62%' },
+  ];
+  const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  const CORTO = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const e = { paso: 1, serv: null, dia: null, hora: null, nombre: 'Camila Torres' };
+
+  // Hora de Lima (UTC-5 todo el año), sin importar dónde esté el celular.
+  const lima = () => new Date(Date.now() - 5 * 36e5);
+  const clave = (d) => d.toISOString().slice(0, 10);
+  const minutos = (d) => d.getUTCHours() * 60 + d.getUTCMinutes();
+  const aFecha = (k) => new Date(k + 'T00:00:00Z');
+  const mayus = (t) => t[0].toUpperCase() + t.slice(1);
+  const txtHora = (m) => `${(Math.floor(m / 60) + 11) % 12 + 1}:${String(m % 60).padStart(2, '0')} ${m < 720 ? 'a.' : 'p.'} m.`;
+  const txtDura = (d) => d < 60 ? d + ' min' : `${Math.floor(d / 60)} h${d % 60 ? ' ' + d % 60 + ' min' : ''}`;
+  const distancia = (k) => Math.round((aFecha(k) - aFecha(clave(lima()))) / 864e5);
+  const txtDia = (k) => { const d = aFecha(k); return `${DIAS[d.getUTCDay()]} ${d.getUTCDate()} de ${MESES[d.getUTCMonth()]}`; };
+  const conHoy = (k) => { const n = distancia(k), t = txtDia(k); return n === 0 ? `Hoy, ${t}` : n === 1 ? `Mañana, ${t}` : mayus(t); };
+  const breve = (k) => { const n = distancia(k), d = aFecha(k); return n === 0 ? 'Hoy' : n === 1 ? 'Mañana' : `${CORTO[d.getUTCDay()]} ${d.getUTCDate()} ${MESES[d.getUTCMonth()].slice(0, 3)}`; };
+
+  // Horario de su ficha de Google: lun a sáb 9 a 9, dom 10 a 8.
+  const horario = (k) => (aFecha(k).getUTCDay() === 0 ? [600, 1200] : [540, 1260]);
+  const feriado = (k) => k.slice(5) === '01-01';
+  // Citas de ejemplo que ya están en la agenda: [inicio, servicio, clienta]
+  const YA = [
+    [[600, 2, 'Rosa V.'], [735, 0, 'Lucía M.'], [990, 1, 'Andrea P.'], [1140, 2, 'Carla S.']],
+    [[570, 1, 'Andrea P.'], [780, 2, 'Rosa V.'], [1020, 0, 'Milagros T.'], [1110, 2, 'Lucía M.']],
+    [[660, 0, 'Carla S.'], [840, 1, 'Rosa V.'], [1080, 2, 'Andrea P.']],
+    [[540, 2, 'Milagros T.'], [690, 1, 'Lucía M.'], [900, 0, 'Carla S.'], [1050, 1, 'Rosa V.']],
+  ];
+  const citas = (k) => { const [ini, fin] = horario(k); return YA[aFecha(k).getUTCDate() % 4].map(([m, s, q]) => ({ m, s, q, f: m + SERVICIOS[s].d })).filter((c) => c.m >= ini && c.f <= fin); };
+  // Una hora está libre si el servicio entero entra antes de la cita que sigue y del cierre.
+  function libres(k, serv = e.serv) {
+    const [ini, fin] = horario(k), falta = distancia(k), ahora = minutos(lima()), r = [], ya = citas(k), d = SERVICIOS[serv].d;
+    if (falta < 0 || feriado(k)) return r;
+    for (let m = ini; m + d <= fin; m += 30) if ((falta > 0 || m > ahora) && !ya.some((c) => m < c.f && m + d > c.m)) r.push(m);
+    return r;
+  }
+  const proximos = () => { const base = +aFecha(clave(lima())); return Array.from({ length: 14 }, (_, i) => clave(new Date(base + i * 864e5))); };
+  function primera(serv) {
+    const k = proximos().find((d) => libres(d, serv).length), n = distancia(k);
+    return `Libre ${n === 0 ? 'hoy' : n === 1 ? 'mañana' : 'el ' + DIAS[aFecha(k).getUTCDay()]} ${txtHora(libres(k, serv)[0])}`;
+  }
+
+  function pintarServicios() {
+    const k = clave(lima()), m = minutos(lima()), [ini, fin] = horario(k);
+    $('abierto').textContent = feriado(k) ? '' : m < ini ? `. Abre a las ${txtHora(ini)}` : m < fin ? `. Abierto hasta las ${txtHora(fin)}` : '. Cerrado ahora';
+    $('servicios').innerHTML = SERVICIOS.map((s, i) =>
+      `<button type="button" class="fila${i === e.serv ? ' on' : ''}" aria-pressed="${i === e.serv}" data-i="${i}"><span class="recorte" style="--z:${s.z};--o:${s.o}"><img src="${s.f}" alt="" width="92" height="74"></span><span><strong>${s.n}</strong><span class="det">${txtDura(s.d)}</span><span class="det">${primera(i)}</span></span><i class="marcado"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19.5 7"/></svg></i></button>`).join('');
+  }
+  function marcarDia() {
+    const hs = libres(e.dia);
+    document.querySelectorAll('.dia').forEach((x) => { const si = x.dataset.k === e.dia; x.classList.toggle('on', si); x.setAttribute('aria-pressed', si); });
+    $('t-horas').textContent = conHoy(e.dia);
+    $('horas').innerHTML = [['En la mañana', 0, 720], ['En la tarde', 720, 1140], ['En la noche', 1140, 1440]].map(([t, a, b]) => {
+      const g = hs.filter((m) => m >= a && m < b);
+      return g.length ? `<div class="tramo"><h3>${t}</h3><div class="horas">${g.map((m) => `<button type="button" class="hora${m === e.hora ? ' on' : ''}" aria-pressed="${m === e.hora}" data-m="${m}">${txtHora(m)}</button>`).join('')}</div></div>` : '';
+    }).join('');
+  }
+  function pintarDias() {
+    const ds = proximos();
+    if (!ds.includes(e.dia) || !libres(e.dia).length) { e.dia = ds.find((k) => libres(k).length); e.hora = null; }
+    if (e.hora !== null && !libres(e.dia).includes(e.hora)) e.hora = null;
+    const meses = [...new Set(ds.map((k) => k.slice(0, 7)))].map((x) => { const [a, m] = x.split('-'); return [MESES[m - 1], a]; });
+    $('mes').textContent = mayus(meses.length === 1 ? meses[0].join(' ') : meses[0][1] === meses[1][1] ? `${meses[0][0]} y ${meses[1].join(' ')}` : `${meses[0].join(' ')} y ${meses[1].join(' ')}`);
+    const x = $('dias').scrollLeft;
+    $('dias').innerHTML = ds.map((k) => {
+      const d = aFecha(k), n = distancia(k), hay = libres(k).length > 0;
+      return `<button type="button" class="dia" data-k="${k}"${hay ? '' : ' disabled'} aria-label="${txtDia(k)}${feriado(k) ? ', no atienden' : hay ? '' : ', sin horas'}"><small>${n === 0 ? 'Hoy' : CORTO[d.getUTCDay()]}</small><b>${d.getUTCDate()}</b></button>`;
+    }).join('');
+    $('dias').scrollLeft = x;
+    marcarDia();
+  }
+  const alcance = () => `${txtHora(e.hora)} a ${txtHora(e.hora + SERVICIOS[e.serv].d)}`;
+  function pintarResumen() {
+    const s = SERVICIOS[e.serv];
+    $('r-foto').src = s.f; $('r-que').textContent = s.n; $('r-dura').textContent = txtDura(s.d);
+    $('r-dia').textContent = conHoy(e.dia); $('r-hora').textContent = alcance();
+  }
+  function pintarListo() {
+    const s = SERVICIOS[e.serv], ya = citas(e.dia), [ini, fin] = horario(e.dia);
+    $('c-que').textContent = `${s.n}, ${txtDura(s.d)}`;
+    $('c-cuando').innerHTML = `${conHoy(e.dia)}<br>${txtHora(e.hora)}`;
+    $('ag-dia').textContent = mayus(txtDia(e.dia));
+    $('ag-n').textContent = `${ya.length + 1} citas`;
+    // El día entero a escala; se abre a la altura de la cita nueva y se desliza
+    const px = 1.12, a = ini, b = fin, caja = $('agenda');
+    caja.style.height = (b - a) * px + 'px'; caja.textContent = '';
+    for (let m = a; m < b; m += 60) { const r = document.createElement('div'); r.className = 'raya'; r.style.top = (m - a) * px + 'px'; r.innerHTML = `<time>${(m / 60 + 11) % 12 + 1} ${m < 720 ? 'a.' : 'p.'} m.</time>`; caja.append(r); }
+    [...ya, { m: e.hora, f: e.hora + s.d, s: e.serv, q: e.nombre, nueva: 1 }].filter((c) => c.m >= a && c.f <= b).sort((x, y) => x.m - y.m).forEach((c) => {
+      const d = document.createElement('div'); d.className = 'ag' + (c.nueva ? ' nueva' : ''); d.dataset.m = c.m;
+      d.style.top = (c.m - a) * px + 2 + 'px'; d.style.height = (c.f - c.m) * px - 4 + 'px';
+      const n = document.createElement('b'), t = document.createElement('span'); n.textContent = c.q; t.textContent = `${SERVICIOS[c.s].n}, ${txtHora(c.m)}`; d.append(n, t); caja.append(d);
+    });
+  }
+  function barra() {
+    const b = $('ir'), go = document.querySelector('.go');
+    go.classList.toggle('solo', e.paso >= 3 || e.serv === null); go.classList.toggle('suelto', e.paso === 4);
+    b.disabled = e.paso === 1 ? e.serv === null : e.paso === 2 && e.hora === null;
+    b.textContent = e.paso === 1 ? (e.serv === null ? 'Elige un servicio' : 'Ver horas') : e.paso === 2 ? 'Continuar' : e.paso === 3 ? 'Confirmar cita' : 'Probar otra vez';
+    if (e.serv === null) return;
+    $('elegido').textContent = SERVICIOS[e.serv].n;
+    $('b-det').textContent = e.dia && e.hora !== null ? `${breve(e.dia)}, ${txtHora(e.hora)}` : e.paso === 2 ? `${breve(e.dia)}, elige la hora` : txtDura(SERVICIOS[e.serv].d);
+  }
+  function alerta(t) { $('alerta').textContent = t || ''; $('alerta').hidden = !t; }
+  function mostrar(paso, foco = true) {
+    const antes = e.paso; e.paso = paso;
+    [pintarServicios, pintarDias, pintarResumen, pintarListo][paso - 1]();
+    for (let i = 1; i <= 4; i++) { const p = $('p' + i); p.hidden = i !== paso; p.className = foco && i === paso ? (paso >= antes ? 'va' : 'vuelve') : ''; }
+    const v = paso === 2 || paso === 3;
+    $('volver').hidden = !v; $('hueco').hidden = v;
+    alerta(''); barra();
+    if (paso === 4) $('rueda').scrollTop = (Math.floor((e.hora - 120) / 60) * 60 - horario(e.dia)[0]) * 1.12;
+    if (paso === 2) { const d = document.querySelector('.dia.on'); if (d) $('dias').scrollLeft = Math.max(0, d.offsetLeft - $('dias').offsetLeft - 90); }
+    if (foco) { scrollTo(0, 0); document.querySelector(`#p${paso} h1`).focus({ preventScroll: true }); }
+  }
+  const avanzar = (p) => { history.pushState({ p }, ''); mostrar(p); };
+  const vigente = () => e.serv !== null && e.dia && e.hora !== null && libres(e.dia).includes(e.hora);
+
+  $('servicios').addEventListener('click', (ev) => {
+    const b = ev.target.closest('.fila'); if (!b) return;
+    e.serv = +b.dataset.i;
+    if (e.hora !== null && !vigente()) e.hora = null;    // la duración cambió y esa hora ya no alcanza
+    document.querySelectorAll('.fila').forEach((x, i) => { x.classList.toggle('on', i === e.serv); x.setAttribute('aria-pressed', i === e.serv); });
+    barra();
+  });
+  $('dias').addEventListener('click', (ev) => {
+    const b = ev.target.closest('.dia'); if (!b || b.disabled) return;
+    if (e.dia !== b.dataset.k) { e.dia = b.dataset.k; e.hora = null; }
+    alerta(''); marcarDia(); barra();
+  });
+  $('horas').addEventListener('click', (ev) => {
+    const b = ev.target.closest('.hora'); if (!b) return;
+    e.hora = +b.dataset.m; alerta('');
+    document.querySelectorAll('.hora').forEach((x) => { const si = +x.dataset.m === e.hora; x.classList.toggle('on', si); x.setAttribute('aria-pressed', si); });
+    barra();
+  });
+  $('nombre').addEventListener('input', (ev) => { e.nombre = ev.target.value.trim() || 'Camila Torres'; });
+  $('nombre').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') ev.target.blur(); });
+  document.querySelectorAll('.cambiar').forEach((b) => b.addEventListener('click', () => history.go(b.dataset.a - 3)));
+  let ultimo = 0;
+  $('ir').addEventListener('click', () => {
+    if (Date.now() - ultimo < 350) return;             // un doble toque no salta dos pasos
+    ultimo = Date.now();
+    if (e.paso === 1) return avanzar(2);
+    if (e.paso === 4) { e.serv = e.dia = e.hora = null; e.nombre = $('nombre').value = 'Camila Torres'; history.replaceState({ p: 1 }, ''); return mostrar(1); }
+    if (!vigente()) {                                  // la página quedó abierta y esa hora ya pasó
+      if (e.paso === 3) { avisar = true; return history.back(); }
+      e.hora = null; pintarDias(); barra();
+      return alerta('Esa hora ya pasó. Elige otra.');
+    }
+    if (e.paso === 2) return avanzar(3);
+    history.replaceState({ p: 4 }, ''); mostrar(4);
+  });
+  let avisar = false;
+  $('volver').addEventListener('click', () => history.back());
+  addEventListener('popstate', (ev) => {
+    let p = (ev.state && ev.state.p) || 1;
+    if (p > 1 && e.serv === null) p = 1;
+    if (p > 2 && !vigente()) p = 2;
+    history.replaceState({ p }, '');
+    mostrar(p);
+    if (avisar) { avisar = false; alerta('Esa hora ya pasó. Elige otra.'); }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    if (e.paso === 1) pintarServicios();
+    if (e.paso === 2) { pintarDias(); barra(); }
+  });
+
+  history.replaceState({ p: 1 }, '');
+  mostrar(1, false);
+})();
+</script>
+</body>
+</html>
